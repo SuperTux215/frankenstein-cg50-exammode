@@ -158,7 +158,7 @@ int home_run(void)
         if(k == K_TOOLS) {
             /* a question sized like the OS's own (Delete All?), not a 5-row list for one item */
             static char const *const items[] = { "OK", "Cancel" };
-            if(popup_ask("Exit CG100+?", items, 2, draw_screen) == 0)
+            if(popup_ask(cg_cg50 ? "Exit Frankenstein?" : "Exit CG100+?", items, 2, draw_screen) == 0)
                 return HOME_EXIT;
             was = -1;
             continue;
