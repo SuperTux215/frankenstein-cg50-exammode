@@ -19,10 +19,9 @@ CG100 body with CG50 parts.
   the CG100 but not pixel for pixel. Icons, tabs and panels are CG100+'s own pictures.
 - The same `.g3a` still runs on the fx-CG100 as CG100+ did.
 
-Status: early. In the fx-CG50 emulator (OS 3.60) HOME, Calculate (exact answers, √, fractions, the
-Tools menu) work. **Not tried on a real calculator yet.** The Catalog's item names and some
-Distribution labels are read from the CG100's OS in CG100+, so on the CG50 they show "?" until we
-write our own.
+Status: early. In the fx-CG50 emulator (OS 3.60) HOME, Calculate (exact answers, √, fractions,
+trig, equations, the Tools menu and the Catalog) and the other built apps work. **Not tried on a
+real calculator yet.**
 
 ## Keys
 
