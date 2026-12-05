@@ -122,11 +122,44 @@ void cg_sleep_ms(int ms)
    an app and never uses the rest (casio-cg50's RAM survey, wiki memory-map.md;
    checked on OS 3.60). Nothing in it survives a quit, and none is needed. */
 #define CG50_RAM_START 0x8C1E0000u
-#define CG50_RAM_END   0x8C800000u
+#define CG50_RAM_END   0x8C780000u
+#define CG50_STACK_TOP 0x8C800000u      /* the last 512 KB: main()'s stack, below */
 static kmalloc_arena_t g_cg50_ram = {
     .name = "cg50ram", .start = (void *)CG50_RAM_START, .end = (void *)CG50_RAM_END,
     .is_default = 1,
 };
+
+/* fx-CG50: gint leaves the add-in the OS's 16 KB stack (0x8C1DC000-0x8C1E0000)
+   with gint's own heap right below it, and CG100+ goes deeper than that (the
+   evaluator, the CAS): the stack ran into the heap and wrote over the history.
+   So on the CG50 main() runs on CG50_RAM_END..CG50_STACK_TOP instead. gint's
+   start-up calls main() through -Wl,--wrap=main (cg100.cmake). */
+int __real_main(int argc, char **argv);
+int cg_on_stack(int (*f)(int, char **), void *top, int argc, char **argv);
+__asm__(
+    "   .section .text.cg_on_stack, \"ax\"\n"
+    "   .global _cg_on_stack\n"
+    "   .align 2\n"
+    "_cg_on_stack:\n"
+    "   mov.l   r14, @-r15\n"          /* r14 is callee-saved: it keeps the old r15 */
+    "   sts.l   pr, @-r15\n"
+    "   mov     r15, r14\n"
+    "   mov     r4, r0\n"
+    "   mov     r5, r15\n"
+    "   mov     r6, r4\n"
+    "   jsr     @r0\n"
+    "   mov     r7, r5\n"
+    "   mov     r14, r15\n"
+    "   lds.l   @r15+, pr\n"
+    "   rts\n"
+    "   mov.l   @r15+, r14\n");
+
+int __wrap_main(int argc, char **argv)
+{
+    if(gint[HWCALC] != HWCALC_FXCG50)
+        return __real_main(argc, argv);
+    return cg_on_stack(__real_main, (void *)CG50_STACK_TOP, argc, argv);
+}
 
 size_t cg_ram_free(void)
 {

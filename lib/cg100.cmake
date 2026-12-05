@@ -49,7 +49,8 @@ function(cg100_addin)
   target_compile_options(${A_TARGET} PRIVATE
     $<$<COMPILE_LANGUAGE:C>:-std=gnu11>
     -Os -Wall -Wextra -ffunction-sections -fdata-sections)
-  target_link_options(${A_TARGET} PRIVATE -Wl,--gc-sections
+  # --wrap=main: on the fx-CG50 main() gets a bigger stack (lib/sys.c, __wrap_main)
+  target_link_options(${A_TARGET} PRIVATE -Wl,--gc-sections -Wl,--wrap=main
     "-Wl,-Map=${CMAKE_CURRENT_BINARY_DIR}/${A_TARGET}.map")
   target_link_libraries(${A_TARGET} Gint::Gint)
   generate_g3a(TARGET ${A_TARGET} OUTPUT "${A_FILE}" NAME "${A_NAME}"

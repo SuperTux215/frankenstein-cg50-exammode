@@ -16,8 +16,17 @@ What differs from CG100+ and why. Everything is chosen at run time by `cg_cg50` 
 gint's own heap on the CG50 is about 650 KB (`_uram` and `_ostk`); CG100+ expects ~6 MiB (pictures
 unpacked at start, history, CAS). While an add-in runs, file calls included, the OS never writes
 physical RAM 0x0C1E0000–0x0C7FFFFF (casio-cg50's RAM survey: its wiki `memory-map.md`). The OS
-zero-fills 0x0C1E0000–0x0C4DFFFF when it launches an app and never touches the rest. That range,
-6272 KB, becomes the default arena `cg50ram` at P1 0x8C1E0000. Checked on OS 3.60 only.
+zero-fills 0x0C1E0000–0x0C4DFFFF when it launches an app and never touches the rest. Of that range,
+0x8C1E0000–0x8C780000 (5760 KB, P1) becomes the default arena `cg50ram`, and the last 512 KB is
+main()'s stack. Checked on OS 3.60 only.
+
+The stack: gint leaves an add-in the OS's 16 KB at 0x8C1DC000–0x8C1E0000, with gint's own heap
+(`_uram`) right below it. CG100+ goes deeper (60 KB seen in the CAS), so the stack ran into the heap
+and wrote over whatever was there: a history line went blank after a `sin(` line, then a crash. On
+the CG50, `__wrap_main()` (lib/sys.c; cg100.cmake links with `-Wl,--wrap=main`) runs main() on
+0x8C780000–0x8C800000 instead. On the fx-CG100 it calls main() as before. To see how deep it goes,
+casio-cg50's emulator probe paints a range and reports the deepest write
+(`FRANKEN_STACK=8C780000-8C7FFF00`).
 
 ## Keys (lib/keys.c)
 
