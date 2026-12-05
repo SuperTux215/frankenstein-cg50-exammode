@@ -16,6 +16,7 @@
    emulator: see ~/dev/cg100/CG100-KNOWLEDGE.md (laptop). */
 #include "osfont.h"
 #include "cost.h"
+#include "cg.h"
 #include <gint/display.h>
 #include <stddef.h>
 
@@ -119,8 +120,16 @@ static void math_char(int x, int y, int cell, uint16_t color)
     }
 }
 
+#ifndef M2_HOST
+static int run50(int x, int y, osfont_t font, uint16_t color, char const *str, int draw);
+#endif
+
 static int run(int x, int y, osfont_t font, uint16_t color, char const *s, int draw)
 {
+#ifndef M2_HOST
+    if(cg_cg50)
+        return run50(x, y, font, color, s, draw);
+#endif
     if(font == OSF_MATH) {
         while(*s) {
             int len, cell = math_cell((unsigned char const *)s, &len);
@@ -148,6 +157,126 @@ static int run(int x, int y, osfont_t font, uint16_t color, char const *s, int d
     }
     return x;
 }
+
+//--- fx-CG50 (Frankenstein) ----------------------------------------------------
+/* The CG50's OS has a glyph lookup per font, a syscall:
+   void const *glyph(unsigned short code, unsigned short *width), code = c or
+   lead << 8 | c. They only read the fonts in flash (no OS RAM), so they are
+   called straight from gint, no world switch. The fonts are the same on OS
+   3.60, 3.80 and 3.81. Bitmaps: rows top down, leftmost pixel in the MSB;
+   18x24 font: 3 bytes a row; the others 1 byte a row up to 8 wide, else 2. */
+#ifndef M2_HOST
+enum { SC_LARGE = 0x1E8, SC_MINI = 0x1E9, SC_SMALL = 0x1EA, SC_SMALL_BOLD = 0x1EB,
+       SC_NARROW = 0xD06 };
+
+typedef void const *(*glyph_fn_t)(unsigned short code, unsigned short *width);
+
+static uint8_t const *sc_glyph(int sc, unsigned code, int *w)
+{
+    static void *const *table;
+    if(!table)
+        table = *(void *const *const *)0x8002007C;   /* the syscall gate's table */
+    unsigned short width = 0;
+    void const *p = ((glyph_fn_t)table[sc])(code, &width);
+    *w = width;
+    return width ? (uint8_t const *)p : NULL;
+}
+
+static bool lead50(unsigned char c)
+{
+    return c == 0x7F || c == 0xE5 || c == 0xE6 || c == 0xE7 || c == 0xF7 || c == 0xF9;
+}
+
+/* The mini font's glyph (18 rows): also the small maths font on the CG50 */
+uint8_t const *os_mini_glyph(unsigned code, int *w)
+{
+    return sc_glyph(SC_MINI, code, w);
+}
+
+/* The 18 x 24 font's 72-byte cell for a Casio character */
+uint8_t const *os_large_glyph(unsigned code)
+{
+    int w;
+    return sc_glyph(SC_LARGE, code, &w);
+}
+
+static void draw_rows(int x, int y, uint8_t const *g, int rows, int w, uint16_t color)
+{
+    int bpr = (w <= 8) ? 1 : 2;
+    for(int r = 0; r < rows; r++) {
+        unsigned bits = g[bpr * r];
+        if(bpr == 2)
+            bits = (bits << 8) | g[2 * r + 1];
+        int top = 8 * bpr - 1;
+        for(int i = 0; bits && i < w; i++)
+            if((bits >> (top - i)) & 1)
+                plot(x + i, y + r, color);
+    }
+}
+
+static int prop_char50(int x, int y, osfont_t font, unsigned code, uint16_t color, int draw)
+{
+    COST(draw ? COST_GLYPH : COST_MEASURE);
+    static uint16_t const sc[] = {
+        [OSF_MENU] = SC_MINI, [OSF_BOLD] = SC_MINI, [OSF_SMALL] = SC_SMALL,
+        [OSF_SERIF] = SC_SMALL_BOLD, [OSF_NARROW] = SC_NARROW,
+    };
+    int rows = fonts[font].rows, w = 0, dy = 0;
+    uint8_t const *g = NULL;
+    bool small = font == OSF_SMALL || font == OSF_SERIF;
+    /* the small fonts give E6FB's glyph for every E6 code but FB..FE; the
+       narrow one has one-byte codes up to 7F only */
+    bool has = !(small && (code >> 8) == 0xE6 && (code & 0xFF) < 0xFB)
+        && !(font == OSF_NARROW && code > 0x7F);
+    if(has)
+        g = sc_glyph(sc[font], code, &w);
+    if(!g && font != OSF_MENU && font != OSF_BOLD) {
+        /* not in this font: the mini font's, centred on the line */
+        g = sc_glyph(SC_MINI, code, &w);
+        dy = (rows - 18) / 2;
+        rows = 18;
+    }
+    if(!g)
+        return 0;
+    if(draw) {
+        draw_rows(x, y + dy, g, rows, w, color);
+        if(font == OSF_BOLD)            /* the CG50 has no 18-row bold font */
+            draw_rows(x + 1, y + dy, g, rows, w, color);
+    }
+    return w + (font == OSF_BOLD);
+}
+
+static int run50(int x, int y, osfont_t font, uint16_t color, char const *str, int draw)
+{
+    unsigned char const *s = (unsigned char const *)str;
+    if(font == OSF_MATH) {
+        while(*s) {
+            int len;
+            math_cell(s, &len);
+            if(draw) {
+                COST(COST_GLYPH);
+                uint8_t const *g = os_large_glyph(len == 2 ? (s[0] << 8 | s[1]) : s[0]);
+                for(int r = 0; g && r < 24; r++) {
+                    uint32_t bits = (g[3 * r] << 16) | (g[3 * r + 1] << 8) | g[3 * r + 2];
+                    for(int i = 0; bits && i < 24; i++)
+                        if((bits >> (23 - i)) & 1)
+                            plot(x + i, y + r, color);
+                }
+            }
+            x += MATH_ADV;
+            s += len;
+        }
+        return x;
+    }
+    while(*s) {
+        unsigned code = *s++;
+        if(lead50(code) && *s)
+            code = (code << 8) | *s++;
+        x += prop_char50(x, y, font, code, color, draw);
+    }
+    return x;
+}
+#endif
 
 int os_text(int x, int y, osfont_t font, uint16_t color, char const *str)
 {

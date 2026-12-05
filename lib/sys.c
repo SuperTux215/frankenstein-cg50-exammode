@@ -116,11 +116,23 @@ void cg_sleep_ms(int ms)
         sleep_us((uint64_t)ms * 1000);
 }
 
+/* fx-CG50: gint's own heap there is about 650 KB, CG100+ wants ~6 MiB. While
+   an add-in runs (file calls included) the OS never writes physical RAM
+   0x0C1E0000-0x0C7FFFFF: it zero-fills 0x0C1E0000-0x0C4DFFFF when it launches
+   an app and never uses the rest (casio-cg50's RAM survey, wiki memory-map.md;
+   checked on OS 3.60). Nothing in it survives a quit, and none is needed. */
+#define CG50_RAM_START 0x8C1E0000u
+#define CG50_RAM_END   0x8C800000u
+static kmalloc_arena_t g_cg50_ram = {
+    .name = "cg50ram", .start = (void *)CG50_RAM_START, .end = (void *)CG50_RAM_END,
+    .is_default = 1,
+};
+
 size_t cg_ram_free(void)
 {
-    static char const *const arenas[] = { "_uram", "_ld1" };
+    static char const *const arenas[] = { "_uram", "_ld1", "cg50ram" };
     size_t total = 0;
-    for(int i = 0; i < 2; i++) {
+    for(int i = 0; i < 3; i++) {
         kmalloc_arena_t *a = kmalloc_get_arena(arenas[i]);
         if(!a)
             continue;
@@ -154,6 +166,10 @@ bool cg_init(void)
     kmalloc_arena_t *os = kmalloc_get_arena("_os");
     if(os)
         kmalloc_remove_arena(os);
+    if(cg_cg50 && !kmalloc_get_arena("cg50ram")) {
+        kmalloc_init_arena(&g_cg50_ram, true);
+        kmalloc_add_arena(&g_cg50_ram);
+    }
 
     /* DEL held: safe start, before the UTLB is touched. */
     bool safe = (KEYSC[2] & 0x0008) != 0;   /* row 4, column 3 */

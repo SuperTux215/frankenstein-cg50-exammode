@@ -187,6 +187,30 @@ static void glyph1(int x, int y, uint16_t code, bool small)
     if(code < 0x100) { s[0] = code; s[1] = 0; }
     cell = math_cell(s, &len);
     if(cell < 0) { ink = saved; return; }
+#ifndef M2_HOST
+    if(cg_cg50) {
+        int w = 0;
+        uint8_t const *g = small ? os_mini_glyph(code, &w) : os_large_glyph(code);
+        if(g && !small) {
+            for(int r = 0; r < 24; r++) {
+                uint32_t b = (g[3 * r] << 16) | (g[3 * r + 1] << 8) | g[3 * r + 2];
+                for(int i = 0; b && i < 24; i++)
+                    if((b >> (23 - i)) & 1) px(x + i, y + r);
+            }
+        }
+        else if(g) {
+            /* the CG50's mini font, proportional: centred in the 12 px cell */
+            int bpr = w <= 8 ? 1 : 2, x0 = x + (SMALL_ADV - w) / 2;
+            for(int r = 0; r < 18; r++) {
+                unsigned b = bpr == 1 ? g[r] << 8 : (g[2 * r] << 8) | g[2 * r + 1];
+                for(int i = 0; b && i < 16; i++)
+                    if((b >> (15 - i)) & 1) px(x0 + i, y + r);
+            }
+        }
+        ink = saved;
+        return;
+    }
+#endif
     if(!small) {
         uint32_t g = 0x8049b184u + 72 * cell;
         for(int r = 0; r < 24; r++) {

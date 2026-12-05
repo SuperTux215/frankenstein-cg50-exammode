@@ -20,6 +20,10 @@ int os_text_width(osfont_t font, char const *str);
 int os_text_height(osfont_t font);
 /* Maths-font cell of the Casio character at s (one or two bytes, *len set). */
 int math_cell(unsigned char const *s, int *len);
+/* fx-CG50: the OS's own glyphs. Mini font (18 rows, 1 or 2 bytes a row,
+   *w wide) and the 18 x 24 font (24 rows of 3 bytes); NULL if none. */
+uint8_t const *os_mini_glyph(unsigned code, int *w);
+uint8_t const *os_large_glyph(unsigned code);
 
 /* Casio character codes used in Calculate */
 #define CH_MUL    "\xA9"
