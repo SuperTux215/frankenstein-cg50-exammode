@@ -61,7 +61,8 @@ are the same on OS 3.60, 3.80 and 3.81.
 
 Rows run top down, leftmost pixel in the MSB, 1 byte a row up to 8 wide, else 2. The small fonts
 give E6FB's glyph for every E6 code but FB..FE, so those count as missing. A missing glyph falls
-back to the mini font.
+back to the mini font. Glyphs no CG50 font has: italic x and y and the ×10 mark are built from
+ones it does have, and the Catalog History's pin (E6EA) is our own 10 × 18 drawing in osfont.c.
 
 ## OS strings (cgos/src/osnames.c)
 

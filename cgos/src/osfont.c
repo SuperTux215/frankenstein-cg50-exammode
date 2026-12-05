@@ -279,6 +279,18 @@ static int prop_char50(int x, int y, osfont_t font, unsigned code, uint16_t colo
         dy = (rows - 18) / 2;
         rows = 18;
     }
+    if(!g && code == 0xE6EA) {
+        /* the Catalog History's pin, which no CG50 font has: our own drawing,
+           10 x 18 like the mini font's cells */
+        static uint8_t const pin[36] = {
+            0, 0, 0, 0, 0x1E, 0, 0x1E, 0, 0x1E, 0, 0x1E, 0, 0x3F, 0, 0x7F, 0x80, 0x7F, 0x80,
+            0x0C, 0, 0x0C, 0, 0x0C, 0, 0x0C, 0, 0x08, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        };
+        g = pin;
+        w = 10;
+        dy = (rows - 18) / 2;
+        rows = 18;
+    }
     if(!g)
         return 0;
     if(draw) {
