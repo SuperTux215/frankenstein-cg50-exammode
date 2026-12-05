@@ -1,0 +1,31 @@
+name: release
+# Publish a release on GitHub (Releases > Draft a new release, tag e.g. v0.1.0-alpha.1):
+# this builds FRANKEN.g3a from the tagged commit and attaches it, with its SHA-256.
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  g3a:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Host packages
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq cmake make gcc python3-pil libpng16-16t64
+      - uses: actions/cache@v4
+        with:
+          path: ~/.local/share/cg100-toolchain
+          key: cg100-toolchain-${{ hashFiles('tools/get-toolchain.sh') }}
+      - name: Toolchain
+        run: tools/get-toolchain.sh
+      - name: Build FRANKEN.g3a
+        run: ./build.sh cgos
+      - name: Attach to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          s=$(stat -c %s cgos/FRANKEN.g3a)
+          [ "$s" -le 2097152 ] || { echo "::error::FRANKEN.g3a is over 2 MiB"; exit 1; }
+          (cd cgos && sha256sum FRANKEN.g3a > FRANKEN.g3a.sha256)
+          gh release upload "${{ github.event.release.tag_name }}" cgos/FRANKEN.g3a cgos/FRANKEN.g3a.sha256 --clobber
