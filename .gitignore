@@ -6,3 +6,4 @@ cgos/tests/out/
 cgos/tests/conform/
 cgos/tests/ref
 cgos/tests/sim
+.shots/

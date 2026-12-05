@@ -193,10 +193,43 @@ uint8_t const *os_mini_glyph(unsigned code, int *w)
     return sc_glyph(SC_MINI, code, w);
 }
 
-/* The 18 x 24 font's 72-byte cell for a Casio character */
+/* A 24 x 24 cell (3 bytes a row) made of mini-font glyphs, from row 3 */
+static void compose(uint8_t cell[72], char const *text)
+{
+    int pen = 1;
+    for(; *text; text++) {
+        int w;
+        uint8_t const *g = sc_glyph(SC_MINI, (unsigned char)*text, &w);
+        if(!g) continue;
+        int bpr = w <= 8 ? 1 : 2;
+        for(int r = 0; r < 18 && r + 3 < 24; r++) {
+            unsigned bits = bpr == 1 ? g[r] << 8 : (g[2 * r] << 8) | g[2 * r + 1];
+            for(int i = 0; i < w && pen + i < 24; i++)
+                if((bits >> (15 - i)) & 1)
+                    cell[3 * (r + 3) + (pen + i) / 8] |= 0x80 >> ((pen + i) & 7);
+        }
+        pen += w;
+    }
+}
+
+/* The 18 x 24 font's 72-byte cell for a Casio character. The CG50's cells
+   for the CG100's italic x, y (E6F0, E6F1) and its x10 mark (E6F4 E6F5)
+   are blank: its own italic x (90), y, and "x1" "0" in the mini font. */
 uint8_t const *os_large_glyph(unsigned code)
 {
+    static uint8_t x10[2][72];
+    static bool made;
     int w;
+    if(code == 0xE6F0) code = 0x90;
+    if(code == 0xE6F1) code = 'y';
+    if(code == 0xE6F4 || code == 0xE6F5) {
+        if(!made) {
+            compose(x10[0], "\xA9" "1");
+            compose(x10[1], "0");
+            made = true;
+        }
+        return x10[code - 0xE6F4];
+    }
     return sc_glyph(SC_LARGE, code, &w);
 }
 
@@ -230,6 +263,16 @@ static int prop_char50(int x, int y, osfont_t font, unsigned code, uint16_t colo
         && !(font == OSF_NARROW && code > 0x7F);
     if(has)
         g = sc_glyph(sc[font], code, &w);
+    if(!g && font == OSF_SERIF)          /* small bold lacks most two-byte codes */
+        g = sc_glyph(SC_SMALL, code, &w);
+    if(!g && (code == 0xE6F0 || code == 0xE6F1 || code == 0xE6F4 || code == 0xE6F5)) {
+        /* italic x, y and the x10 mark: CG100 codes the CG50's proportional fonts lack */
+        char const *t = code == 0xE6F0 ? "x" : code == 0xE6F1 ? "y" : code == 0xE6F4 ? "\xA9" : "10";
+        int adv = 0;
+        for(; *t; t++)
+            adv += prop_char50(x + adv, y, font, (unsigned char)*t, color, draw);
+        return adv;
+    }
     if(!g && font != OSF_MENU && font != OSF_BOLD) {
         /* not in this font: the mini font's, centred on the line */
         g = sc_glyph(SC_MINI, code, &w);
