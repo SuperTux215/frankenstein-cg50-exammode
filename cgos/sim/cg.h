@@ -22,6 +22,9 @@ int key_wait_timeout(int ms);
 void key_wait_release(void);
 bool cg_remote_connected(void);
 bool cg_remote_start(void);
+/* Frankenstein: the simulator is the fx-CG100 (cg.h, keys.c) */
+#define cg_cg50 false
+extern bool cg_keys_letters;
 void cg_remote_stop(void);
 uint32_t cg_ms(void);
 void cg_sleep_ms(int ms);

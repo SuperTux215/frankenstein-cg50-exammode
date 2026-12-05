@@ -198,6 +198,7 @@ void os_present(void) { dupdate(); }
 void key_wait_release(void) {}
 bool cg_remote_connected(void) { return false; }
 bool cg_remote_start(void) { return true; }
+bool cg_keys_letters;
 void cg_remote_stop(void) {}
 uint32_t cg_ms(void) { return 0; }
 void cg_sleep_ms(int ms) { (void)ms; }

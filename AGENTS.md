@@ -2,6 +2,21 @@
 
 Read this before changing anything here. It is for coding agents and for people; CLAUDE.md points here.
 
+## Frankenstein (this repo)
+
+This repo is **Frankenstein**: CG100+ (below) ported to the **fx-CG50**, as `cgos/FRANKEN.g3a`. The
+same binary still runs on the fx-CG100. Everything CG50-specific is chosen at run time by `cg_cg50`
+and described in docs/FRANKENSTEIN.md (keys, fonts, heap, what is not done). Upstream CG100+ is
+PointOfPressure/cg100-plus (add it as the remote `upstream`); keep CG50 changes small and behind `cg_cg50` so
+upstream changes can still be merged.
+
+- Test on the CG50 in the fx-CG50 emulator (hexbinoct/casio-cg50, `emu_go`), never only by building.
+  Say what was run in the emulator and what on a real calculator: so far nothing on a real CG50.
+- On the CG50 the rules below that name the CG100 (MPM, the CG100 gint fork only, `cg100-push`)
+  read as: a normal fx-CG50 add-in started from MENU, built with the same toolchain.
+- Never put firmware bytes or anything derived from them (fonts, OS strings, screenshots of OS text)
+  in this repo; read them from the calculator at run time, as osfont.c does.
+
 ## What this is
 
 CG100+: CASIO's fx-CG100 OS 02.20 redrawn as an add-in, pixel for pixel, with A-level maths added inside the apps.

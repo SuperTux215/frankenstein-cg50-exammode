@@ -1,69 +1,65 @@
 <div align="center">
 
-# CG100+
+# Frankenstein
 
-**The fx-CG100 OS, rebuilt as an add-in, with A-level maths added inside the apps.**
-
-<img src="docs/img/home.png" width="600" alt="HOME screen">
-
-[Install with Casio Unlocked](https://casio-unlocked.pages.dev) · [Notice](NOTICE.md) · [Developing](docs/DEVELOPING.md) · [Contributing](AGENTS.md)
+**The fx-CG100's apps, sewn onto an fx-CG50.**
 
 </div>
 
-CG100+ redraws CASIO's OS 02.20 pixel for pixel, so the apps, menus and keys work the way they already do.
-On top of that it adds exact answers, step-by-step Working, and A-level setups in the apps you already use.
-Turn the + off in SETTINGS and it behaves like the stock calculator.
+Frankenstein is [CG100+](https://github.com/PointOfPressure/cg100-plus) by PointOfPressure, brought
+back to life on the fx-CG50. CG100+ redraws the fx-CG100's OS as an add-in: its HOME screen, its apps
+(Calculate, Equation, Distribution, Statistics, Graph&Table, Recursion…) and, on top of them, exact
+answers, step-by-step Working and A-level setups. Frankenstein runs that same add-in on the CG50: a
+CG100 body with CG50 parts.
 
-For revision and homework. Add-ins don't run in Exam Mode.
+- It runs from the CG50's own MENU like any add-in. The CG50's MENU and Run-Matrix are not changed:
+  the CG100 world is inside the add-in.
+- No jailbreak: the CG50 runs add-ins as they are.
+- The text is drawn in the CG50's own fonts, read from the calculator at run time, so it is close to
+  the CG100 but not pixel for pixel. Icons, tabs and panels are CG100+'s own pictures.
+- The same `.g3a` still runs on the fx-CG100 as CG100+ did.
 
-## Screens
+Status: early. In the fx-CG50 emulator (OS 3.60) HOME, Calculate (exact answers, √, fractions, the
+Tools menu) work. **Not tried on a real calculator yet.** The Catalog's item names and some
+Distribution labels are read from the CG100's OS in CG100+, so on the CG50 they show "?" until we
+write our own.
 
-<table>
-<tr>
-<td width="50%"><img src="docs/img/integrate.png" alt="Integration"><br>Integrals with an exact answer.</td>
-<td width="50%"><img src="docs/img/binomial.png" alt="Binomial expansion"><br>Binomial expansion with its range of validity.</td>
-</tr>
-<tr>
-<td><img src="docs/img/trig-working.png" alt="Trig solve working"><br>Trig equations, every root in the interval, with Working.</td>
-<td><img src="docs/img/graph.png" alt="Graph maximum"><br>Graph solve gives exact coordinates.</td>
-</tr>
-<tr>
-<td><img src="docs/img/ztest.png" alt="Z test"><br>Hypothesis tests end with a written conclusion.</td>
-<td><img src="docs/img/normal.png" alt="Normal mean and sd"><br>Find μ and σ from two Normal values.</td>
-</tr>
-<tr>
-<td><img src="docs/img/search.png" alt="Search"><br>Search every command from one key.</td>
-<td></td>
-</tr>
-</table>
+## Keys
 
-## What's added
+The CG100's keyboard is not the CG50's. Frankenstein reads the CG50's keys and gives the apps the
+CG100 keys they stand for:
 
-- Exact answers: fractions, surds, π
-- Show Working on results
-- Equation: trig solve beside Solver, Polynomial and Simultaneous
-- Graph&Table: exact roots, max/min, intersections
-- Statistics and Distribution: tests with conclusions, inverse Normal setups
-- Recursion: A-level sequences and series
-- Calculus: differentiate, integrate, binomial and Maclaurin series
-- CAS commands: simplify, expand, factorise
-- Degree by default, Radian on a toggle
+| CG100 | fx-CG50 |
+|---|---|
+| HOME | MENU |
+| BACK | EXIT |
+| OK | F6 (EXE works wherever the CG100 takes OK or EXE) |
+| previous / next tab | F1 / F2 |
+| page up / down | F3 / F4 |
+| CATALOG | F5, or SHIFT 4 |
+| TOOLS | OPTN |
+| VARIABLE | VARS |
+| SETTINGS | SHIFT MENU (SET UP) |
+| FORMAT | F⇔D |
 
-## Install
+The CG50's own SHIFT and ALPHA meanings are kept: SHIFT x² is √, SHIFT ln is eˣ, SHIFT ^ is ˣ√,
+SHIFT ×10ˣ is π, SHIFT (−) is Ans, log, ln, (−) and → type what they say, and the ALPHA letters are
+where the CG50 prints them. On HOME, XθT, log, ln… open apps A, B, C… as on the CG50's MENU.
+Emergency exit from anywhere: hold SHIFT + 7 + 3 + AC/ON for 2 s.
 
-Needs a jailbroken fx-CG100 / Graph Math+ with the MPM add-in menu.
+## Build
 
-1. Get the [Casio Unlocked](https://casio-unlocked.pages.dev) app. It jailbreaks the calculator and installs CG100+.
-2. Plug the calculator in. The app keeps CG100+ up to date.
-3. On the calculator: HOME, TOOLS, CG100+, EXE.
+    tools/get-toolchain.sh          # prebuilt toolchain (Linux x86_64), the same as CG100+'s
+    ./build.sh cgos                 # -> cgos/FRANKEN.g3a
+    cgos/sim/build.sh               # PC simulator (the fx-CG100 side), cgos/sim/build/sim
 
-## Build from source
+Copy `FRANKEN.g3a` to the calculator's storage memory (USB, "USB Flash"), then MENU, Frankenstein.
 
-Toolchain, simulator and screen tests: [docs/DEVELOPING.md](docs/DEVELOPING.md).
-
-    cgos/tests/run.sh        # build the simulator, compare every screen suite
+What changed for the CG50 and why: [docs/FRANKENSTEIN.md](docs/FRANKENSTEIN.md). CG100+'s own
+README (features, screenshots): [docs/CG100PLUS_README.md](docs/CG100PLUS_README.md).
 
 ## Licence
 
-LGPL-3.0-or-later. Exceptions (lib/tlb is GPL-2.0, CASIO screen assets, fonts and the OS image not included) are in [NOTICE.md](NOTICE.md).
+LGPL-3.0-or-later, as CG100+. Exceptions (lib/tlb is GPL-2.0, CASIO screen assets, fonts and OS
+images not included) are in [NOTICE.md](NOTICE.md). CG100+ is © PointOfPressure and contributors.
 Not affiliated with or endorsed by CASIO.
