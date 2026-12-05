@@ -14,8 +14,9 @@ upstream changes can still be merged.
   Say what was run in the emulator and what on a real calculator: so far nothing on a real CG50.
 - On the CG50 the rules below that name the CG100 (MPM, the CG100 gint fork only, `cg100-push`)
   read as: a normal fx-CG50 add-in started from MENU, built with the same toolchain.
-- Never put firmware bytes or anything derived from them (fonts, OS strings, screenshots of OS text)
-  in this repo; read them from the calculator at run time, as osfont.c does.
+- Never put firmware bytes or anything derived from them (fonts, OS strings) in this repo; read them
+  from the calculator at run time, as osfont.c does. Screenshots are the exception: emulator shots
+  of Frankenstein (and of the CG50's MAIN MENU showing its icon) go in docs/screens/ for the README.
 
 ## What this is
 
@@ -76,7 +77,8 @@ The screen suites (`cgos/tests/run.sh`) compare against frames from the real OS 
 
 - Never flash, write to or send anything to a connected calculator (fxlink, cg100-push, USB copy, OS update) unless
   the person you work for says so for that step.
-- Never commit build output, CASIO OS images, OS fonts, or new CASIO screenshots outside `cgos/tests/`.
+- Never commit build output, CASIO OS images, OS fonts, or new CASIO screenshots outside `cgos/tests/`
+  (Frankenstein: and `docs/screens/`).
 - `lib/` changes that the SDK needs are made in both repos, or flagged in the PR.
 - `lib/tlb/` is GPL-2.0 (from CGDoom). Don't copy code from it into LGPL files, or the other way.
 - Keep to the code's style: C, gnu11, 4 spaces, `if(` with no space, short comments that say why. No new

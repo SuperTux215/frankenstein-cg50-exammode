@@ -76,6 +76,29 @@ CG50's keys and gives the apps the CG100 keys they stand for:
 Found a problem, or tried it on a real CG50? Please open an issue, with your OS version
 (SYSTEM → Version) and a photo if you can.
 
+## Screens
+
+From the fx-CG50 emulator (OS 3.60), running the released `FRANKEN.g3a`. The text is drawn in the
+CG50's own fonts, so it differs a little from CG100+ on a real fx-CG100; the pictures (icons, tabs,
+panels) are CG100+'s.
+
+| | |
+|---|---|
+| <img src="docs/screens/main-menu.png" width="396" alt="main-menu"> | <img src="docs/screens/home.png" width="396" alt="home"> |
+| The fx-CG50's own MAIN MENU: Frankenstein is an ordinary add-in, opened from there (J here). | Frankenstein starts on the fx-CG100's HOME screen. Number keys open apps 1-9, XθT, log, ln... open A, B, C... |
+| <img src="docs/screens/calc-exact.png" width="396" alt="calc-exact"> | <img src="docs/screens/calc-solve.png" width="396" alt="calc-solve"> |
+| Calculate gives exact answers: ½ + √8 ÷ 4 = (1+√2)/2. | sin(30) in degrees, and an equation typed with = (SHIFT .) is solved: x³−6x²+11x−6=0 gives {1,2,3}. |
+| <img src="docs/screens/calc-tools.png" width="396" alt="calc-tools"> | <img src="docs/screens/catalog.png" width="396" alt="catalog"> |
+| OPTN opens the CG100's Tools menu (Delete Line, Prime Factorization, Show Working...). | F5 (or SHIFT 4) opens the Catalog, here at Function Analysis. F6 is OK. |
+| <img src="docs/screens/equation-coef.png" width="396" alt="equation-coef"> | <img src="docs/screens/equation-result.png" width="396" alt="equation-result"> |
+| Equation, Polynomial, degree 2: the coefficients of x² − 5x + 6 = 0 being typed. | F2 (next tab) shows the result: x = 3 and x = 2 (and Δ = 1). |
+| <img src="docs/screens/graph.png" width="396" alt="graph"> | <img src="docs/screens/table.png" width="396" alt="table"> |
+| Graph&Table: y = x² − 2, drawn from the View Window with F6 (OK, Draw). | F2 again: its table of values. |
+| <img src="docs/screens/distribution.png" width="396" alt="distribution"> | <img src="docs/screens/statistics.png" width="396" alt="statistics"> |
+| Distribution, Normal: P(X ≤ 0) = 0.5, with the curve shaded. | Statistics: 1, 2, 3, 4 in List 1, then the 1-Variable results. |
+| <img src="docs/screens/exit.png" width="396" alt="exit"> |  |
+| Leaving: on HOME press OPTN, then OK (F6, EXE or 1) to go back to the CG50's MAIN MENU. |  |
+
 ## Build
 
     tools/get-toolchain.sh          # prebuilt toolchain (Linux x86_64), the same as CG100+'s

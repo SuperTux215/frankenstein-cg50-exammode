@@ -9,6 +9,8 @@ Exceptions:
 - `cgos/assets/` holds reproductions of CASIO's OS artwork (HOME icons, tabs, status bar pieces), and many files under
   `cgos/tests/` are screenshots of CASIO's OS taken for pixel comparison. They are © CASIO COMPUTER CO., LTD. and are
   **not** covered by the LGPL. They're here so CG100+ can match the real calculator.
+- `docs/screens/` holds screenshots of Frankenstein in an fx-CG50 emulator, and one of the fx-CG50's MAIN MENU. Their
+  text is in the fx-CG50's fonts and the MAIN MENU is CASIO's: © CASIO COMPUTER CO., LTD., not covered by the LGPL.
 - The OS fonts are not included: CG100+ reads them from the calculator's own flash at run time. The simulator needs
   your own OS image (`CG100_OS=path/to/os-2.20.bin`), which is not included either.
 
