@@ -54,9 +54,18 @@ Rows run top down, leftmost pixel in the MSB, 1 byte a row up to 8 wide, else 2.
 give E6FB's glyph for every E6 code but FB..FE, so those count as missing. A missing glyph falls
 back to the mini font.
 
+## OS strings (cgos/src/osnames.c)
+
+CG100+ reads the Catalog's item names, its category names and Distribution's View Window and Input
+Descriptions lines from the CG100's OS (`os_str()` in catalog.c and dist.c). On the CG50 `os_str()`
+looks the address up in osnames.c instead: the same text, typed by hand in Casio's character codes,
+because a label is also typed into the line and read by the evaluator. The Catalog's come from
+upstream's own lists in cgos/tools/mkcatalog.py (the ones it made catalog_data.h from), and agree
+with the real OS's frames in cgos/tests. Strings no frame shows are marked "unconfirmed".
+
 ## Not done yet
 
-- Catalog item names and the Distribution list labels and help lines: CG100+ reads them from the
-  CG100's OS (`os_str()` in catalog.c and dist.c). On the CG50 they are "?" for now.
+- Distribution's Input Descriptions other than Normal's (and "No Data" in the Catalog) are our own
+  wording: no frame of the real OS shows them.
 - Backlight (lib/backlight.c drives the CG100's display controller): off on the CG50.
 - Never run on a real fx-CG50 yet.

@@ -13,6 +13,7 @@
    any letter key goes straight to that letter, with or without ALPHA. */
 #include "os.h"
 #include "osfont.h"
+#include "osnames.h"     /* fx-CG50: the OS strings (os_str) */
 #include "catalog.h"
 #include "fn_dist.h"
 #include "fn_stat.h"     /* ST3 */
@@ -32,8 +33,8 @@ void (*catalog_behind)(void);
 extern uint8_t const *m2_os;      /* simulator: the OS image */
 static char const *os_str(uint32_t a) { return (char const *)m2_os + (a - 0x80000000u); }
 #else
-/* fx-CG50: these strings are in the CG100 OS only (labels still to be written) */
-static char const *os_str(uint32_t a) { return cg_cg50 ? "?" : (char const *)a; }
+/* fx-CG50: these strings are in the CG100 OS only: our own copy (osnames.c) */
+static char const *os_str(uint32_t a) { return cg_cg50 ? os_name50(a) : (char const *)a; }
 #endif
 
 enum { A_TEXT, A_ABS, A_DERIV, A_DERIV2, A_INTEG, A_SUM, A_LOGB, A_EPOW, A_POW10, A_CBRT, A_SQRT,

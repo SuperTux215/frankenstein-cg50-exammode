@@ -25,6 +25,7 @@
    to the tab bar (or the bottom edge), showing more of the plane. */
 #include "os.h"
 #include "osfont.h"
+#include "osnames.h"     /* fx-CG50: the OS strings (os_str) */
 #include "math2d.h"
 #include "eval.h"
 #include "distmath.h"
@@ -135,8 +136,8 @@ static bool list_write(int l, double const *v, int n) { return vars_list_store(l
 extern uint8_t const *m2_os;      /* simulator: the OS image */
 static char const *os_str(uint32_t a) { return (char const *)m2_os + (a - 0x80000000u); }
 #else
-/* fx-CG50: these strings are in the CG100 OS only (labels still to be written) */
-static char const *os_str(uint32_t a) { return cg_cg50 ? "?" : (char const *)a; }
+/* fx-CG50: these strings are in the CG100 OS only: our own copy (osnames.c) */
+static char const *os_str(uint32_t a) { return cg_cg50 ? os_name50(a) : (char const *)a; }
 #endif
 
 //--- Drawing helpers -----------------------------------------------------------
