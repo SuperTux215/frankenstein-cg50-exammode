@@ -32,7 +32,8 @@ void (*catalog_behind)(void);
 extern uint8_t const *m2_os;      /* simulator: the OS image */
 static char const *os_str(uint32_t a) { return (char const *)m2_os + (a - 0x80000000u); }
 #else
-static char const *os_str(uint32_t a) { return (char const *)a; }
+/* fx-CG50: these strings are in the CG100 OS only (labels still to be written) */
+static char const *os_str(uint32_t a) { return cg_cg50 ? "?" : (char const *)a; }
 #endif
 
 enum { A_TEXT, A_ABS, A_DERIV, A_DERIV2, A_INTEG, A_SUM, A_LOGB, A_EPOW, A_POW10, A_CBRT, A_SQRT,

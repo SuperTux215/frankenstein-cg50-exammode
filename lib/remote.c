@@ -33,6 +33,8 @@ bool cg_remote_start(void)
 {
     if(g_open)
         return true;
+    if(cg_cg50)
+        return false;   /* not tried on the fx-CG50 yet (cg100-remote's protocol) */
     if(!g_putlast_read) {
         g_putlast_read = true;
         char t[64];

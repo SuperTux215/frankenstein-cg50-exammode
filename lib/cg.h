@@ -31,6 +31,11 @@ void cg_quit(void);
 /* Milliseconds since cg_init() (4 ms steps; pauses during file access). */
 uint32_t cg_ms(void);
 void cg_sleep_ms(int ms);
+/* True on the fx-CG50 (set by cg_init()): keys are translated (keys.c). */
+extern bool cg_cg50;
+/* fx-CG50: while true, the keys printed with A-L (XθT to →) give the CG100
+   keys at the same place (A-L there too) instead of their CG50 meaning. */
+extern bool cg_keys_letters;
 /* "02.20.0000" */
 char const *cg_os_version(void);
 /* Free heap in bytes (malloc can give about this much in total). */

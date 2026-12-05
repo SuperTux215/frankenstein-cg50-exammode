@@ -48,8 +48,13 @@ char const *cg_os_version(void)
     return g_os;
 }
 
+/* Frankenstein: the same add-in on the fx-CG50 (any OS 03.xx). Set by cg_init(). */
+bool cg_cg50;
+
 static bool supported(void)
 {
+    if(gint[HWCALC] == HWCALC_FXCG50)
+        return !memcmp(cg_os_version(), "03.", 3);
     if(gint[HWCALC] != HWCALC_FXCG100)
         return false;
     char const *v = cg_os_version();
@@ -80,8 +85,10 @@ static int tick(void)
 {
     g_ms += TICK_MS;
 
+    /* SHIFT is row 7 on the fx-CG100, row 8 on the fx-CG50 (KEYSC[4] low byte) */
+    bool shift = cg_cg50 ? (KEYSC[4] & 0x0040) : (KEYSC[3] & 0x4000);
     bool chord = g_chord_on
-        && (KEYSC[3] & 0x4000)    /* row 7, column 6: SHIFT */
+        && shift                  /* row 7 (CG100) or 8 (CG50), column 6: SHIFT */
         && (KEYSC[2] & 0x0040)    /* row 4, column 6: 7 */
         && (KEYSC[1] & 0x0010)    /* row 2, column 4: 3 */
         && (KEYSC[0] & 0x0001);   /* row 0, column 0: AC */
@@ -130,10 +137,11 @@ extern void __printf_enable_fp(void);
 bool cg_init(void)
 {
     __printf_enable_fp();
+    cg_cg50 = gint[HWCALC] == HWCALC_FXCG50;
     /* No OS call, heap or UTLB change before this check. */
     if(!supported()) {
         dclear(C_WHITE);
-        dtext(8, 8, C_BLACK, "This add-in needs an fx-CG100 on OS 02.20 or 02.00.");
+        dtext(8, 8, C_BLACK, "This add-in needs an fx-CG50 (OS 03.xx), or an fx-CG100 on OS 02.20 or 02.00.");
         dprint(8, 24, C_BLACK, "This OS: %s", cg_os_version());
         dupdate();
         sleep_ms(4000);
@@ -150,7 +158,10 @@ bool cg_init(void)
     /* DEL held: safe start, before the UTLB is touched. */
     bool safe = (KEYSC[2] & 0x0008) != 0;   /* row 4, column 3 */
     trace(2, safe ? "protecting code pages (safe start)" : "protecting code pages");
-    gtlb_init(safe, cg_image_size());
+    /* The page pinning works around MPM on the fx-CG100; the fx-CG50's own
+       OS maps add-in pages itself, and gint handles its misses. */
+    if(!cg_cg50)
+        gtlb_init(safe, cg_image_size());
     trace(3, "starting the clock");
 
     g_ms = 0;
@@ -162,7 +173,7 @@ bool cg_init(void)
 
     /* The remote link (screenshots and key presses from the laptop). Skipped
        on a safe start. */
-    if(cg_remote && !safe) {
+    if(cg_remote && !safe && !cg_cg50) {
         trace(4, "opening the USB link");
         cg_remote_start();
     }

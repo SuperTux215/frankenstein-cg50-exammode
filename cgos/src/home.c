@@ -149,7 +149,9 @@ int home_run(void)
         if(was >= 0 && was_scroll == scroll && !OS_SLOW) cells(was);
         else draw();
         was = sel; was_scroll = scroll;
+        cg_keys_letters = true;     /* fx-CG50: log, ln... are the badge letters B, C... */
         int k = key_wait();
+        cg_keys_letters = false;
 
         if(k == K_OK || k == K_EXE)
             return sel < APP_COUNT ? sel : HOME_ADDIN + add_index[sel - APP_COUNT];
