@@ -38,6 +38,8 @@ extern bool os_exam_full_pref;
 void os_exam_set(bool on);
 /* the pink border, drawn over the panel's edge; every dupdate() goes through it */
 void os_exam_border(void);
+/* the flashing R is due to change (keywait.c redraws it while waiting for a key) */
+bool os_exam_blink_due(void);
 #define dupdate() (os_exam_border(), dupdate())
 /* Backlight Level in CG100+: 0 = the OS setting, else fine level 1..34 (lib/backlight.h) */
 extern int os_backlight;

@@ -44,16 +44,37 @@ static void idle(void)
     if(since && (int)(cg_ms() - last) >= IDLE_MS) { since = false; vars_idle(); }
 }
 
+/* Exam Mode's flashing R: while it is on, a wait is cut into half-seconds, and at each one the corner
+   is drawn again and the screen pushed (the picture on it is whole: apps draw, dupdate, then wait).
+   ms < 0: no limit. Returns as key_wait_timeout does: the key, or -1 when ms ran out. */
+#define BLINK_STEP 500
+static int wait_for(int ms)
+{
+    if(!os_exam) return ms < 0 ? key_wait() : key_wait_timeout(ms);
+    uint32_t t0 = cg_ms();
+    while(1) {
+        int step = BLINK_STEP - (int)(cg_ms() % BLINK_STEP);
+        if(ms >= 0) {
+            int left = ms - (int)(cg_ms() - t0);
+            if(left <= 0) return -1;
+            if(left < step) step = left;
+        }
+        int k = key_wait_timeout(step);
+        if(k != -1) return k;
+        if(os_exam_blink_due()) dupdate();
+    }
+}
+
 int os_key_wait(void)
 {
     int k;
     while(since) {
         int left = IDLE_MS - (int)(cg_ms() - last);
         if(left <= 0) { idle(); break; }
-        k = taken(key_wait_timeout(left));
+        k = taken(wait_for(left));
         if(k >= 0) return got(k);
     }
-    while((k = taken(key_wait())) == -2) {}
+    while((k = taken(wait_for(-1))) == -2) {}
     return got(k);
 }
 
@@ -62,7 +83,7 @@ int os_key_wait_timeout(int ms)
     uint32_t t0 = cg_ms();
     while(1) {
         int left = ms - (int)(cg_ms() - t0);
-        int k = taken(key_wait_timeout(left > 0 ? left : 0));
+        int k = taken(wait_for(left > 0 ? left : 0));
         if(k == -1) idle();
         if(k != -2) return got(k);
     }
