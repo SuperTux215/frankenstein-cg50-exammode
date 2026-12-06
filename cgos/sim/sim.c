@@ -191,10 +191,11 @@ void dimage(int x, int y, bopti_image_t const *img)
     for(int r = 0; r < img->height; r++)
         for(int c = 0; c < img->width; c++) dpixel(x + c, y + r, img->px[r * img->width + c]);
 }
+#undef dupdate     /* os.h hooks it for the Exam Mode border; this is the real one */
 void dupdate(void) { cost_frames++; }
 bool os_full_screen;
 int os_backlight;
-void os_present(void) { dupdate(); }
+void os_present(void) { os_exam_border(); dupdate(); }
 void key_wait_release(void) {}
 bool cg_remote_connected(void) { return false; }
 bool cg_remote_start(void) { return true; }
