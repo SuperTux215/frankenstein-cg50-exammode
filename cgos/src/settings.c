@@ -212,7 +212,7 @@ void calc_save_settings(void)
     c.magic = CFG_MAGIC;
     c.version = CFG_VERSION;
     c.count = SI_COUNT;
-    c.full = os_full_screen;
+    c.full = (os_exam ? os_exam_full_pref : os_full_screen) | (os_exam << 1);   /* bit 0 Full Screen, bit 1 Exam Mode */
     c.backlight = (uint8_t)os_backlight;
     c.gridspace = set_gridspace;
     memcpy(c.v, set_v, SI_COUNT);
@@ -257,14 +257,16 @@ void calc_load_settings(void)
     }
     cfg_t *c = &u.c;
     if(got != (int)sizeof(cfg_t) || c->magic != CFG_MAGIC || c->version != CFG_VERSION
-       || c->count > SI_COUNT || c->sum != checksum(c) || c->full > 1 || c->backlight > 34
+       || c->count > SI_COUNT || c->sum != checksum(c) || c->full > 3 || c->backlight > 34
        || c->gridspace < 1 || c->gridspace > 100000)
         return;                     /* corrupt or foreign: factory settings */
     for(int i = 0; i < c->count; i++)
         if(c->v[i] >= count_opts(i)) return;
     memcpy(set_v, c->v, c->count);
     set_gridspace = c->gridspace;
-    os_full_screen = c->full;
+    os_exam = (c->full & 2) != 0;
+    os_exam_full_pref = (c->full & 1) != 0;
+    os_full_screen = os_exam ? false : os_exam_full_pref;
     os_backlight = c->backlight;
     push();
 }

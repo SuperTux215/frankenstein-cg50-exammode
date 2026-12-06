@@ -8,7 +8,11 @@
 #define OS_W   384
 #define OS_H   216
 #define OS_X   ((DWIDTH - OS_W) / 2)
-#define OS_Y   ((DHEIGHT - OS_H) / 2)
+/* Exam Mode (exam.c) puts a pink border round the screen: 6 px left and right,
+   8 px at the bottom, the room Full Screen would use. The OS's 384 x 216 then
+   sits against the top edge (y 0), so the border covers none of an app. */
+extern bool os_exam;
+#define OS_Y   (os_exam ? 0 : (DHEIGHT - OS_H) / 2)
 
 /* System > Display Settings > Full Screen (CG100+ option, off by default).
 
@@ -28,6 +32,13 @@
    run with os_full_screen false: m2_draw, popup_swatch and popup_toggle
    take frame coordinates. */
 extern bool os_full_screen;
+/* Exam Mode is on: Full Screen is off while it is (the border needs that room).
+   os_exam_full_pref keeps the Full Screen setting to give back when Exam Mode ends. */
+extern bool os_exam_full_pref;
+void os_exam_set(bool on);
+/* the pink border, drawn over the panel's edge; every dupdate() goes through it */
+void os_exam_border(void);
+#define dupdate() (os_exam_border(), dupdate())
 /* Backlight Level in CG100+: 0 = the OS setting, else fine level 1..34 (lib/backlight.h) */
 extern int os_backlight;
 
