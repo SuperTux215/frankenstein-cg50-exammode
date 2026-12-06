@@ -161,7 +161,7 @@ static os_next_t display_page(void)
         if(k == K_DOWN) psel = (psel + 1) % PROWS;
         if((k == K_OK || k == K_EXE || k == K_RIGHT) && psel == 0)
             if(backlight_page() == GO_HOME) return GO_HOME;
-        if((k == K_OK || k == K_EXE) && psel == 1) {
+        if((k == K_OK || k == K_EXE) && psel == 1 && !os_exam) {    /* (not in Exam Mode: the border has the room) */
             os_full_screen = !os_full_screen;
             calc_save_settings();
         }
